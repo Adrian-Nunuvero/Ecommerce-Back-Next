@@ -23,6 +23,7 @@ model Product {
   imageUrl    String?
   createdAt   DateTime @default(now())
   updateAt    DateTime @updatedAt
+  orderItems  OrderItem[]
 }
 
 enum Role {
@@ -36,6 +37,29 @@ model User {
   password   String
   name       String
   role       Role
+  balance    Float @default(1000.00)
+  order      Order[]
   createdAt  DateTime @default(now())
   updateAt   DateTime @updatedAt
+}
+
+model Order {
+  id        Int @id @default(autoincrement())
+  uuid      String @unique @default(uuid())
+  userId    Int
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade) // Relación correcta
+  total     Float // Campo para guardar el precio total
+  status    String @default("COMPLETED")
+  createdAt DateTime @default(now())
+  items     OrderItem[]
+}
+
+model OrderItem {
+  id        Int @id @default(autoincrement()) // Autoincrement corregido
+  orderId   Int
+  order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
 }

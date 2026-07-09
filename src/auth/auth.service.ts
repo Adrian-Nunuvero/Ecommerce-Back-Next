@@ -23,9 +23,7 @@ export class AuthService {
             throw new BadRequestException('El correo electronico ya esta registrado');
         }
 
-
         const hashedPassword = bcrypt.hashSync(password, 10);
-
 
         const user = await this.prisma.user.create({
             data: {
@@ -33,9 +31,9 @@ export class AuthService {
                 password: hashedPassword,
                 name,
                 role: role ?? 'USER',
+                balance: 1000.00, // Balance por defecto
             },
-        })
-
+        });
 
         const { password: _, ...result } = user;
         return result;
@@ -58,16 +56,15 @@ export class AuthService {
             throw new UnauthorizedException('Credenciales invalidas');
         }
 
-
         const payload = { sub: user.id, email: user.email, role: user.role };
 
-
-        return{
+        return {
             user: {
                 id: user.id,
                 email: user.email,
                 name: user.name,
                 role: user.role,
+                balance: user.balance, // <-- AGREGADO AL RETORNO
             },
             token: await this.jwtService.signAsync(payload),
         };
